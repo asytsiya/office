@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#dfe3f1">
+<title>Мій особистий кабінет</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+
+<style>
+:root{
+  --bg:#e8eaf3;--bg2:#dfe4f0;--surface:rgba(255,255,255,.58);
+  --surface-strong:rgba(255,255,255,.82);--line:rgba(100,112,150,.17);
+  --ink:#30364c;--muted:#788099;--accent:#7776c9;--accent2:#a6a4ed;
+  --work:#d8e8df;--work-ink:#245c46;--off:#e4e2f5;--off-ink:#5c5499;
+  --important:#f5e4d7;--important-ink:#945b2e;--shadow:0 18px 50px rgba(68,76,117,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 18px 48px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
+ background:radial-gradient(ellipse at 12% 8%,#f3effb 0,transparent 34%),radial-gradient(ellipse at 90% 18%,#d7e4f3 0,transparent 34%),linear-gradient(135deg,var(--bg),var(--bg2));}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+
+.shell{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:76px minmax(0,1fr);gap:18px;align-items:start}
+
+/* Ліва панель навігації */
+.sidebar{position:sticky;top:20px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.side-logo{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;color:white;font-size:20px;background:linear-gradient(145deg,#9998df,#6c73b9);box-shadow:0 8px 20px #7776c944;margin-bottom:6px}
+.nav-btn{width:54px;height:56px;border-radius:16px;border:1px solid transparent;background:transparent;color:#68708f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:.18s}
+.nav-btn:hover{background:rgba(255,255,255,.65);color:var(--ink)}
+.nav-btn.active{background:#7776c9;color:white;box-shadow:0 8px 18px rgba(119,118,201,.32)}
+.nav-ico{font-size:18px;line-height:1}
+.nav-txt{font-size:9px;font-weight:700;letter-spacing:.2px}
+
+.app{min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:20px;flex-wrap:wrap}
+h1{font-size:clamp(20px,3vw,26px);letter-spacing:-.7px;margin:0;font-weight:700}
+.sub{font-size:11px;letter-spacing:.3px;color:var(--muted);margin-top:3px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.5);color:#5b6280;padding:10px 13px;border-radius:12px;font-size:12px;transition:.2s;backdrop-filter:blur(12px)}
+.btn:hover{background:var(--surface-strong);transform:translateY(-1px)}
+.btn.primary{background:#7776c9;color:white;border-color:transparent}
+.btn.danger{background:#f7e2e2;color:#8e3d3d;border-color:#ebc8c8}
+.btn.sync-ok{background:#d8e8df;color:#275c47;border-color:#b6d7c4}
+.btn .en{display:block;font-size:8px;opacity:.72;margin-top:2px}
+.panel{background:var(--surface);border:1px solid rgba(255,255,255,.72);border-radius:24px;box-shadow:var(--shadow);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+
+.view{display:none}
+.view.active{display:block;animation:appear .2s ease}
+@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* Головне меню */
+.home-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+.day-rating-card{padding:24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:linear-gradient(135deg,rgba(255,255,255,.84),rgba(235,233,252,.72))}
+.day-rating-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);font-weight:700}
+.day-rating-title{font-size:20px;font-weight:750;margin-top:4px}
+.day-rating-sub{font-size:12px;color:var(--muted);margin-top:4px}
+.rating-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;width:100%}
+.rating-nav{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.rating-date-pill{
+  font-size:11px;font-weight:700;color:var(--ink);
+  background:rgba(255,255,255,.82);border:1px solid var(--line);
+  border-radius:999px;padding:6px 10px;white-space:nowrap;
+}
+.rating-nav-btn{
+  width:30px;height:30px;border-radius:10px;
+  border:1px solid var(--line);background:rgba(255,255,255,.85);
+  color:var(--ink);font-size:16px;line-height:1;display:grid;place-items:center;
+}
+.rating-nav-btn:hover:not(:disabled){background:#fff;border-color:#b8b3f2}
+.rating-nav-btn:disabled{opacity:.4;cursor:default}
+.rating-today-link{
+  border:0;background:transparent;color:var(--accent);
+  font-size:11px;font-weight:700;padding:4px 6px;
+}
+.stars-row{display:flex;gap:8px;align-items:center}
+.star-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.85);color:#c7c9d9;font-size:22px;line-height:1;transition:.15s;display:grid;place-items:center}
+.star-btn:hover{transform:translateY(-1px);border-color:#b8b3f2}
+.star-btn.active{color:#f5b324;border-color:#f2d179;background:#fffaf0;box-shadow:0 6px 16px rgba(245,179,36,.22)}
+.day-rating-note-row{display:flex;gap:8px;width:100%;margin-top:8px}
+.day-rating-note-input{
+  flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;
+  padding:9px 12px;background:rgba(255,255,255,.88);color:var(--ink);font-size:12px;
+}
+.day-rating-note-input:focus{outline:2px solid #b8b3f2;border-color:transparent}
+
+.today-card{padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.today-date{font-size:22px;font-weight:750;letter-spacing:-.5px;text-transform:capitalize}
+.today-sub{font-size:12px;color:var(--muted)}
+.home-section{padding:22px;margin-top:16px}
+.home-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.home-section-title{font-size:15px;font-weight:750}
+.today-events{display:flex;flex-direction:column;gap:8px}
+.today-ev{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.72);border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.today-ev.work{border-left:4px solid #34745b}
+.today-ev.off{border-left:4px solid #6d65a6}
+.today-ev.important{border-left:4px solid #a66b3d}
+.today-ev.holiday{border-left:4px solid #7776c9}
+.home-shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.shortcut-card{padding:20px;text-align:left;border:1px solid rgba(255,255,255,.78);border-radius:22px;background:rgba(255,255,255,.62);box-shadow:var(--shadow);transition:.18s}
+.shortcut-card:hover{transform:translateY(-2px);background:rgba(255,255,255,.88)}
+.shortcut-card b{display:block;font-size:15px;margin-top:8px}
+.shortcut-card small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+
+/* Місячна статистика календаря */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.stat-card{padding:18px 20px}
+.stat-label{font-size:11px;color:var(--muted);font-weight:600}
+.stat-label small{display:block;font-size:8px;margin-top:2px;color:#9ba1b5;font-weight:500}
+.stat-value{font-size:28px;font-weight:750;letter-spacing:-1px;margin-top:8px;color:#5f63a7}
+.stat-card.work-accent .stat-value{color:#34745b}
+.stat-card.unpaid-accent .stat-value{color:#a66b3d}
+.stat-foot{font-size:10px;color:#9298ad;margin-top:3px}
+
+/* Вкладка статистики оцінок дня */
+.rating-stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.rating-stat-box{padding:20px}
+.rating-stat-num{font-size:30px;font-weight:750;margin-top:6px;color:#5f63a7}
+.rating-panel{padding:22px}
+.rating-chart-wrap{
+  width:100%;overflow-x:auto;padding:12px 6px 4px;margin:10px 0 18px;
+  background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:16px;
+}
+.rating-chart-svg{display:block;height:170px;min-width:100%}
+.rating-bars{display:grid;gap:10px;margin:14px 0 22px}
+.rating-bar-row{display:grid;grid-template-columns:64px 1fr 42px;gap:10px;align-items:center;font-size:13px;font-weight:600}
+.rating-track{height:11px;border-radius:999px;background:rgba(119,118,201,.14);overflow:hidden}
+.rating-fill{height:100%;background:linear-gradient(90deg,#7776c9,#f5b324);border-radius:999px;transition:.25s}
+.rating-history{display:grid;gap:8px}
+.rating-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:14px;font-size:13px}
+.rating-item-main{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rating-item-note{font-size:12px;color:var(--muted);word-break:break-word}
+.rating-stars-txt{color:#d69610;font-weight:700;white-space:nowrap}
+
+/* Липка панель тижневої статистики */
+.week-banner{position:sticky;top:10px;z-index:30;margin-bottom:16px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;min-height:58px;background:rgba(255,255,255,.92);border-color:rgba(119,118,201,.28);box-shadow:0 12px 30px rgba(68,76,117,.16)}
+.week-banner-title{font-size:12px;font-weight:700;color:var(--ink)}
+.week-banner-title span{color:var(--muted);font-weight:400;margin-left:6px;font-size:11px}
+.week-metrics{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wm-item{font-size:11px;font-weight:600;padding:6px 12px;border-radius:12px;display:inline-flex;align-items:center;gap:5px;border:1px solid transparent}
+.wm-item b{font-size:13px;font-weight:750}
+.wm-item.paid{background:#d8e8df;color:#245c46;border-color:#c2ddd0}
+.wm-item.paid b{color:#1b4736}
+.wm-item.total{background:#e7e6f7;color:#54539c;border-color:#d4d2ee}
+.wm-item.total b{color:#3c3b7a}
+.wm-item.shifts{background:rgba(120,128,153,.12);color:#5b6280;border-color:rgba(120,128,153,.16)}
+.wm-item.shifts b{color:#30364c}
+
+/* Календар */
+.calendar-panel{padding:clamp(16px,3vw,28px)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+.eyebrow{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.month-title{font-size:25px;font-weight:700;letter-spacing:-.8px;margin-top:5px;text-transform:capitalize}
+.month-title small{display:block;font-size:10px;letter-spacing:.2px;color:#9298ad;font-weight:400;margin-top:3px}
+.month-controls{display:flex;align-items:center;gap:8px}
+.icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.5);color:#68708f;font-size:19px}
+.icon-btn:hover{background:white}
+.today-btn{font-size:11px;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.48);color:#68708f}
+
+.cal-grid-head,.week-row{display:grid;grid-template-columns:46px repeat(7,minmax(0,1fr));gap:8px}
+.cal-grid-head{margin-bottom:8px}
+.weekday{text-align:center;font-size:10px;font-weight:700;color:#8b91a8;padding:8px 0}
+.weeks-container{display:flex;flex-direction:column;gap:8px}
+.week-row{padding:4px;border-radius:18px;border:1px solid transparent;transition:.18s}
+.week-row:hover,.week-row.active-week{background:rgba(119,118,201,.08);border-color:rgba(119,118,201,.22)}
+.week-btn{border:1px dashed rgba(119,118,201,.28);background:rgba(255,255,255,.42);border-radius:13px;color:#6d7294;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+.week-btn:hover,.week-row.active-week .week-btn{background:#7776c9;color:white;border-color:transparent}
+.week-btn small{font-size:7px;opacity:.75;font-weight:500}
+
+.day{position:relative;min-height:clamp(84px,9.5vw,112px);border:1px solid rgba(125,133,168,.15);border-radius:14px;background:rgba(255,255,255,.48);padding:7px 6px;text-align:left;color:var(--ink);transition:.18s;display:flex;flex-direction:column;align-items:stretch;gap:4px;overflow:hidden}
+.day:hover{background:rgba(255,255,255,.9);border-color:#aaa9df;transform:translateY(-1px)}
+.day.other-month{opacity:.52;background:rgba(255,255,255,.24)}
+.day-head{display:flex;justify-content:space-between;align-items:center;padding:0 2px}
+.day-number{font-size:12px;font-weight:700}
+.day.today .day-number{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:#7776c9;color:white}
+.day.selected{outline:2px solid #9291d8;outline-offset:1px;background:rgba(255,255,255,.92)}
+.events-stack{display:flex;flex-direction:column;gap:3px;width:100%;min-width:0}
+.ev-pill{font-size:9px;line-height:1.25;padding:3px 5px;border-radius:6px;font-weight:650;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;justify-content:space-between;align-items:center;gap:3px}
+.ev-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-pill small{font-size:8px;opacity:.8;flex-shrink:0;font-weight:500}
+.ev-pill.work{background:var(--work);color:var(--work-ink);border-left:3px solid #34745b}
+.ev-pill.off{background:var(--off);color:var(--off-ink);border-left:3px solid #6d65a6}
+.ev-pill.important{background:var(--important);color:var(--important-ink);border-left:3px solid #a66b3d}
+.ev-pill.holiday{background:rgba(119,118,201,.16);color:#4f4e9b;border-left:3px solid #7776c9}
+.more-pill{font-size:8px;color:var(--muted);font-weight:650;padding:0 3px}
+
+.legend-card{padding:16px 20px;margin-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.legend{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:10px;color:#6f7690}
+.swatch{width:10px;height:10px;border-radius:4px}
+
+/* Редактор дня */
+.editor{margin-top:16px;padding:20px 22px;display:none}
+.editor.show{display:block;animation:appear .2s ease}
+.editor-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.editor-title{font-size:15px;font-weight:700}
+.editor-title small{display:block;font-size:9px;color:#969cb0;font-weight:400;margin-top:3px}
+.close{border:0;background:transparent;color:#9298ad;font-size:22px}
+.day-events-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.day-event-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.72);border:1px solid var(--line)}
+.day-event-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.day-event-info b{font-size:12px;color:var(--ink)}
+.day-event-info small{font-size:10px;color:var(--muted)}
+.empty-day-note{font-size:11px;color:var(--muted);padding:6px 0}
+.add-event-box{padding:14px;border-radius:14px;background:rgba(255,255,255,.55);border:1px solid var(--line)}
+.add-box-title{font-size:11px;font-weight:700;color:var(--ink);margin-bottom:10px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.choice{border:1px solid var(--line);border-radius:12px;padding:10px 8px;background:rgba(255,255,255,.48);color:#606783;font-size:11px;text-align:left}
+.choice small{display:block;font-size:8px;color:#969cb0;margin-top:2px}
+.choice.active.work-choice{background:#e4f1e9;border-color:#b6d7c4;color:#245c46}
+.choice.active.off-choice{background:#efedfa;border-color:#d0caed;color:#5c5499}
+.choice.active.important-choice{background:#fbefe5;border-color:#ebd1b9;color:#945b2e}
+.form-row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:4px;font-size:10px;color:var(--muted);font-weight:600;flex:1;min-width:120px}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:white;color:var(--ink);font-size:12px;width:100%}
+.time-fields{display:none;gap:10px;flex:1;min-width:220px}
+.time-fields.show{display:flex}
+.time-preview{font-size:11px;color:var(--work-ink);background:var(--work);padding:8px 12px;border-radius:10px;font-weight:600;margin-top:10px;display:none}
+.time-preview.show{display:inline-block}
+
+/* Вкладка Відлік дат */
+.countdown-form{padding:22px;margin-bottom:16px}
+.countdown-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:14px}
+.cd-card{padding:20px;border-radius:22px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.85);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.cd-card.color-lavender{background:linear-gradient(145deg,#7c79d6,#5b58b0);color:#fff;border-color:transparent}
+.cd-card.color-mint{background:linear-gradient(145deg,#439978,#2c7056);color:#fff;border-color:transparent}
+.cd-card.color-peach{background:linear-gradient(145deg,#d98a52,#b36632);color:#fff;border-color:transparent}
+.cd-card.color-sky{background:linear-gradient(145deg,#5a96d6,#3c71b0);color:#fff;border-color:transparent}
+.cd-card.color-rose{background:linear-gradient(145deg,#cf6f94,#a84c70);color:#fff;border-color:transparent}
+.cd-card[class*="color-"] .cd-days,
+.cd-card[class*="color-"] .cd-date{color:#fff}
+.cd-card[class*="color-"] .cd-date{opacity:.88}
+.cd-card[class*="color-"] .cd-tag{background:rgba(255,255,255,.24);color:#fff}
+.field input.color-circle-input{
+  -webkit-appearance:none;appearance:none;
+  width:28px !important;height:28px !important;min-width:28px !important;
+  flex:0 0 28px !important;padding:0 !important;
+  border:2px solid #fff !important;border-radius:50% !important;
+  overflow:hidden;cursor:pointer;background:transparent;
+  box-shadow:0 4px 12px rgba(48,54,76,.18);
+}
+.color-circle-input::-webkit-color-swatch-wrapper{padding:0}
+.color-circle-input::-webkit-color-swatch{border:none;border-radius:50%}
+.color-circle-input::-moz-color-swatch{border:none;border-radius:50%}
+
+.cd-edit-color-wrap{
+  position:relative;width:24px;height:24px;flex:0 0 24px;
+  border-radius:50%;overflow:hidden;
+  border:1.5px solid rgba(255,255,255,.75);
+  box-shadow:0 2px 8px rgba(0,0,0,.14);
+}
+.cd-edit-color-btn{
+  width:100%;height:100%;border:0;padding:0;
+  background:rgba(255,255,255,.22);color:#fff;
+  display:grid;place-items:center;pointer-events:none;
+}
+.cd-color-picker-hidden{
+  position:absolute;inset:0;width:100% !important;height:100% !important;
+  opacity:0;cursor:pointer;border:0;padding:0;margin:0;
+}
+.cd-tag{font-size:10px;font-weight:700;padding:4px 9px;border-radius:999px;display:inline-block;width:fit-content}
+.cd-tag.birthday{background:#e4e2f5;color:#5c5499}
+.cd-tag.holiday{background:#d8e8df;color:#245c46}
+.cd-tag.custom{background:#f5e4d7;color:#945b2e}
+.cd-title{font-size:16px;font-weight:750;margin-top:4px}
+.cd-days{font-size:32px;font-weight:800;letter-spacing:-1px;color:#5f63a7}
+.cd-date{font-size:11px;color:var(--muted)}
+.cd-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+/* Вкладка Нотатки */
+.notes-form{padding:22px;margin-bottom:16px}
+.notes-type-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.note-type-btn{
+  border:1px solid var(--line);background:rgba(255,255,255,.72);color:#5b6280;
+  padding:7px 12px;border-radius:999px;font-size:11px;font-weight:700;transition:.15s;
+}
+.note-type-btn.active{background:#7776c9;color:#fff;border-color:transparent}
+.note-textarea{
+  width:100%;min-height:92px;resize:vertical;border:1px solid var(--line);
+  border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.92);color:var(--ink);
+  font-size:13px;line-height:1.45;
+}
+.note-textarea:focus{outline:2px solid #b8b3f2;border-color:transparent}
+.notes-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;position:relative}
+.notes-toolbar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.emoji-toggle-btn{
+  border:1px solid var(--line);background:rgba(255,255,255,.88);color:var(--ink);
+  padding:7px 12px;border-radius:12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;
+}
+.emoji-toggle-btn:hover{background:#fff;border-color:#b8b3f2}
+.emoji-picker{
+  position:absolute;left:0;top:calc(100% + 6px);z-index:35;
+  background:#fff;border:1px solid var(--line);border-radius:16px;
+  padding:10px;box-shadow:0 16px 38px rgba(48,54,76,.18);
+  display:none;grid-template-columns:repeat(8,1fr);gap:4px;max-width:300px;
+}
+.emoji-picker.show{display:grid}
+.emoji-btn{
+  width:32px;height:32px;border:0;border-radius:8px;background:transparent;
+  font-size:18px;display:grid;place-items:center;padding:0;
+}
+.emoji-btn:hover{background:rgba(119,118,201,.14)}
+.notes-filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.notes-filter-btn{
+  border:1px solid var(--line);background:rgba(255,255,255,.65);color:#5b6280;
+  padding:7px 13px;border-radius:999px;font-size:11px;font-weight:700;
+}
+.notes-filter-btn.active{background:#7776c9;color:#fff;border-color:transparent}
+.notes-section-title{font-size:11px;text-transform:uppercase;letter-spacing:1.1px;color:var(--muted);font-weight:700;margin:14px 0 8px}
+.notes-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.note-card{
+  padding:18px;border-radius:20px;background:rgba(255,255,255,.78);
+  border:1px solid rgba(255,255,255,.9);box-shadow:var(--shadow);
+  display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+}
+.note-card.pinned{
+  border:1.5px solid rgba(119,118,201,.48);
+  background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(235,233,252,.82));
+}
+.note-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.note-badge{
+  font-size:10px;font-weight:700;padding:4px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;
+}
+.note-badge.todo{background:#d8e8df;color:#245c46}
+.note-badge.note{background:#e4e2f5;color:#5c5499}
+.note-text{
+  font-size:13px;line-height:1.5;color:var(--ink);white-space:pre-wrap;word-break:break-word;margin-top:8px;
+}
+.note-text.done{text-decoration:line-through;opacity:.58}
+.note-todo-row{display:flex;align-items:flex-start;gap:9px}
+.note-todo-check{margin-top:10px;width:16px;height:16px;accent-color:#7776c9;cursor:pointer;flex-shrink:0}
+.note-meta{font-size:10px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.note-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.note-icon-btn{
+  border:1px solid var(--line);background:rgba(255,255,255,.85);color:#5b6280;
+  border-radius:10px;padding:5px 9px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:4px;
+}
+.note-icon-btn:hover{background:#fff;border-color:#b8b3f2}
+.note-icon-btn.pinned{background:#7776c9;color:#fff;border-color:transparent}
+.note-icon-btn.danger{background:#f7e2e2;color:#8e3d3d;border-color:#ebc8c8}
+
+/* Модальне вікно Google Calendar */
+.modal-backdrop{position:fixed;inset:0;background:rgba(48,54,76,.35);backdrop-filter:blur(6px);display:none;place-items:center;padding:16px;z-index:50}
+.modal-backdrop.show{display:grid}
+.modal{width:100%;max-width:460px;padding:22px;background:#f5f6fb;border-radius:22px;border:1px solid white;box-shadow:0 24px 60px rgba(38,44,74,.2)}
+.modal h3{margin:0 0 6px;font-size:17px}
+.modal p{font-size:11px;color:var(--muted);line-height:1.5;margin:0 0 14px}
+.modal .field{margin-bottom:12px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+
+.footer{text-align:center;font-size:10px;color:#9ba1b4;margin-top:24px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);background:#414760;color:white;padding:10px 16px;border-radius:12px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 8px 25px #252b4433;z-index:100}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:980px){
+  .home-shortcuts{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:820px){
+  .shell{grid-template-columns:1fr;gap:12px}
+  .sidebar{position:sticky;top:8px;z-index:45;flex-direction:row;justify-content:space-around;padding:8px 10px;border-radius:20px}
+  .side-logo{display:none}
+  .nav-btn{flex:1;height:48px;border-radius:13px}
+  .home-grid,.home-shortcuts,.rating-stats-grid{grid-template-columns:1fr}
+  .week-banner{top:68px}
+}
+@media(max-width:680px){
+  body{padding:14px 8px 35px}.actions{width:100%}.btn{flex:1;padding:9px 8px;font-size:11px}
+  .stats-grid{grid-template-columns:1fr}
+  .calendar-panel{padding:12px 6px;border-radius:20px}.panel-head{margin:2px 4px 16px}.month-title{font-size:21px}
+  .cal-grid-head,.week-row{grid-template-columns:28px repeat(7,minmax(0,1fr));gap:3px}
+  .week-btn{font-size:8px;border-radius:8px;padding:2px}.week-btn small{display:none}
+  .weekday{font-size:9px}.day{min-height:68px;padding:4px 3px;border-radius:9px;gap:3px}.day-number{font-size:10px}
+  .ev-pill{font-size:7px;padding:2px 3px;border-left-width:2px}.ev-pill small{display:none}
+  .choices{gap:5px}.choice{font-size:10px;padding:9px 6px}
+}
+.notes-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:980px){.notes-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.notes-list{grid-template-columns:1fr}}
+
+.note-card{
+  padding:18px;border-radius:22px;min-height:220px;background:rgba(255,255,255,.82);
+  border:1px solid rgba(255,255,255,.92);box-shadow:var(--shadow);
+  display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+}
+
+.note-meta{font-size:10px;color:var(--muted);display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:10px}
+.note-meta-row{display:flex;justify-content:space-between;gap:8px}
+.note-meta-row b{font-weight:600;color:#5b6280}
+</style>
+
+</head>
+<body>
+<div class="shell">
+  <!-- Бічна навігація -->
+  <aside class="panel sidebar" aria-label="Навігація кабінету">
+    <div class="side-logo" title="Мій особистий кабінет">✦</div>
+    <button type="button" class="nav-btn active" data-view="home" title="Головне меню">
+      <span class="nav-ico">⌂</span><span class="nav-txt">Меню</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="calendar" title="Календар">
+      <span class="nav-ico">◫</span><span class="nav-txt">Графік</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="countdowns" title="Відлік дат">
+      <span class="nav-ico">⏳</span><span class="nav-txt">Відлік</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="notes" title="Нотатки та справи">
+      <span class="nav-ico">✎</span><span class="nav-txt">Нотатки</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="stats" title="Статистика оцінок дня">
+      <span class="nav-ico">★</span><span class="nav-txt">Стат</span>
+    </button>
+  </aside>
+
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">Головне меню</h1>
+        <div class="sub">PERSONAL SPACE · Багатофункціональний кабінет</div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="gcalOpenBtn">Google Календар <span class="en" id="gcalStatusLabel">Налаштувати синхронізацію</span></button>
+        <button class="btn" id="exportBtn">Резервна копія <span class="en">Export JSON</span></button>
+        <button class="btn primary" id="importBtn">Завантажити копію <span class="en">Import JSON</span></button>
+        <input type="file" id="fileInput" accept=".json,application/json" hidden>
+      </div>
+    </header>
+
+    <!-- 1. ГОЛОВНЕ МЕНЮ -->
+    <section class="view active" id="view-home">
+      <div class="home-grid">
+        <div class="panel day-rating-card" id="todayRatingCard">
+          <div style="width:100%">
+            <div class="rating-head">
+              <div>
+                <div class="day-rating-label">Оцінка дня</div>
+                <div class="day-rating-title" id="ratingCardTitle">Як пройшов сьогоднішній день?</div>
+              </div>
+              <div class="rating-nav">
+                <button type="button" class="rating-nav-btn" id="prevRatingDayBtn" aria-label="Попередній день">‹</button>
+                <span class="rating-date-pill" id="ratingActiveDateLabel">Сьогодні</span>
+                <button type="button" class="rating-nav-btn" id="nextRatingDayBtn" aria-label="Наступний день">›</button>
+                <button type="button" class="rating-today-link" id="resetRatingDayBtn" style="display:none">Сьогодні</button>
+              </div>
+            </div>
+            <div class="day-rating-sub" id="todayRatingStatus">Обери від 1 до 5 зірочок — збережеться автоматично</div>
+          </div>
+          <div class="stars-row" id="todayStars" role="group" aria-label="Оцінка дня від 1 до 5">
+            <button type="button" class="star-btn" data-star="1" aria-label="1 зірка">★</button>
+            <button type="button" class="star-btn" data-star="2" aria-label="2 зірки">★</button>
+            <button type="button" class="star-btn" data-star="3" aria-label="3 зірки">★</button>
+            <button type="button" class="star-btn" data-star="4" aria-label="4 зірки">★</button>
+            <button type="button" class="star-btn" data-star="5" aria-label="5 зірок">★</button>
+          </div>
+          <div class="day-rating-note-row">
+            <input type="text" id="todayRatingNote" class="day-rating-note-input" placeholder="Коментар до дня (необов'язково)..." maxlength="160">
+            <button type="button" class="btn primary" id="saveTodayNoteBtn" style="padding:8px 14px">Зберегти</button>
+        
+          </div>
+          
+        </div>
+        <div class="panel today-card">
+          <div>
+            <div class="eyebrow">Сьогодні</div>
+            <div class="today-date" id="homeTodayDate">—</div>
+          </div>
+          <div class="today-sub" id="homeTodaySummary">Перевіряємо події на сьогодні...</div>
+        </div>
+      </div>
+
+      <div class="panel home-section">
+        <div class="home-section-head">
+          <div class="home-section-title">Події на сьогодні</div>
+          <button type="button" class="btn" id="goCalendarFromHome">Відкрити календар →</button>
+        </div>
+        <div class="today-events" id="homeTodayEvents"></div>
+      </div>
+
+      <div class="home-shortcuts">
+        <button type="button" class="shortcut-card" data-jump="calendar">
+          <span style="font-size:22px">◫</span>
+          <b>Календар і години</b>
+          <small>Зміни, статистика за місяць і тиждень, свята та Google Календар</small>
+        </button>
+        <button type="button" class="shortcut-card" data-jump="countdowns">
+          <span style="font-size:22px">⏳</span>
+          <b>Відлік до важливих дат</b>
+          <small id="homeCountdownPreview">Дні народження, свята та власні події</small>
+        </button>
+        <button type="button" class="shortcut-card" data-jump="notes">
+          <span style="font-size:22px">✎</span>
+          <b>Нотатки та справи</b>
+          <small id="homeNotesPreview">Закріплені головні нотатки та список справ</small>
+        </button>
+        <button type="button" class="shortcut-card" data-jump="stats">
+          <span style="font-size:22px">★</span>
+          <b>Статистика днів</b>
+          <small id="homeStatsPreview">Середня оцінка, розподіл зірочок та історія</small>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. КАЛЕНДАР -->
+    <section class="view" id="view-calendar">
+      <section class="stats-grid" aria-label="Статистика за місяць">
+        <div class="panel stat-card">
+          <div class="stat-label">Загальна кількість годин <small>TOTAL HOURS THIS MONTH</small></div>
+          <div class="stat-value" id="monthTotalHours">0 год</div>
+          <div class="stat-foot" id="monthDaysCount">0 робочих змін</div>
+        </div>
+        <div class="panel stat-card work-accent">
+          <div class="stat-label">Оплачувані години <small>PAID HOURS (-30 ХВ / ЗМІНА)</small></div>
+          <div class="stat-value" id="monthPaidHours">0 год</div>
+          <div class="stat-foot">Автоматично віднято обідні перерви</div>
+        </div>
+        <div class="panel stat-card unpaid-accent">
+          <div class="stat-label">Неоплачувані години <small>UNPAID BREAKS</small></div>
+          <div class="stat-value" id="monthUnpaidHours">0 год</div>
+          <div class="stat-foot">30 хв × кількість робочих змін</div>
+        </div>
+      </section>
+
+      <section class="panel week-banner" id="weekBanner">
+        <div class="week-banner-title" id="weekBannerTitle">Статистика за тиждень <span>Наведи на тиждень (або натисни Т1–Т6 на телефоні)</span></div>
+        <div class="week-metrics" id="weekMetrics">
+          <div class="wm-item paid">Оплачувані: <b id="wPaid">—</b></div>
+          <div class="wm-item total">Загалом: <b id="wTotal">—</b></div>
+          <div class="wm-item shifts">Змін: <b id="wShifts">—</b></div>
+        </div>
+      </section>
+
+      <section class="panel calendar-panel">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Мій графік · My schedule</div>
+            <div class="month-title" id="monthTitle">—<small id="monthEnglish"></small></div>
+          </div>
+          <div class="month-controls">
+            <button class="icon-btn" id="prevMonth" aria-label="Попередній місяць">‹</button>
+            <button class="today-btn" id="todayBtn">Сьогодні</button>
+            <button class="icon-btn" id="nextMonth" aria-label="Наступний місяць">›</button>
+          </div>
+        </div>
+
+        <div class="cal-grid-head">
+          <div class="weekday">ТИЖ</div>
+          <div class="weekday">ПН</div><div class="weekday">ВТ</div><div class="weekday">СР</div><div class="weekday">ЧТ</div><div class="weekday">ПТ</div><div class="weekday">СБ</div><div class="weekday">НД</div>
+        </div>
+        <div class="weeks-container" id="weeksGrid" aria-label="Календар"></div>
+      </section>
+
+      <section class="panel legend-card">
+        <div class="stat-label">Позначення календаря <small>CALENDAR LEGEND</small></div>
+        <div class="legend">
+          <div class="legend-item"><span class="swatch" style="background:var(--work)"></span>Робочий</div>
+          <div class="legend-item"><span class="swatch" style="background:var(--off)"></span>Вихідний</div>
+          <div class="legend-item"><span class="swatch" style="background:var(--important)"></span>Подія</div>
+          <div class="legend-item"><span class="swatch" style="background:rgba(119,118,201,.28)"></span>Свято</div>
+        </div>
+      </section>
+
+      <section class="panel editor" id="editor">
+        <div class="editor-top">
+          <div class="editor-title" id="editorTitle">Обраний день<small>SELECTED DAY</small></div>
+          <button class="close" id="closeEditor" aria-label="Закрити">×</button>
+        </div>
+        <div class="day-events-list" id="dayEventsList"></div>
+        <div class="add-event-box">
+          <div class="add-box-title">Додати подію на цей день</div>
+          <div class="choices">
+            <button type="button" class="choice work-choice active" data-type="work">● Робочий<small>Work shift</small></button>
+            <button type="button" class="choice off-choice" data-type="off">● Вихідний<small>Day off</small></button>
+            <button type="button" class="choice important-choice" data-type="important">◆ Подія<small>Important</small></button>
+          </div>
+          <div class="form-row">
+            <label class="field">Назва події (необов'язково)
+              <input type="text" id="evTitleInput" placeholder="Наприклад: Робоча зміна або Лікар">
+            </label>
+            <div class="time-fields show" id="timeFields">
+              <label class="field">Початок <input type="time" id="startTimeInput" value="09:00"></label>
+              <label class="field">Кінець <input type="time" id="endTimeInput" value="18:00"></label>
+            </div>
+            <button type="button" class="btn primary" id="addEventBtn">+ Додати</button>
+          </div>
+          <div class="time-preview show" id="shiftPreview">Разом: 9 год · Оплачувані: 8 год 30 хв</div>
+        </div>
+      </section>
+    </section>
+
+    <!-- 3. ВІДЛІК ДО ДАТ -->
+    <section class="view" id="view-countdowns">
+      <div class="panel countdown-form">
+        <div class="home-section-title" style="margin-bottom:12px">Новий відлік</div>
+        <div class="form-row">
+          <label class="field">Назва події або чий день народження
+            <input type="text" id="cdTitleInput" placeholder="Наприклад: День народження мами">
+          </label>
+          <label class="field">Дата
+            <input type="date" id="cdDateInput">
+          </label>
+          <label class="field">Тип
+            <select id="cdCategoryInput">
+              <option value="birthday">День народження</option>
+              <option value="holiday">Свято / поїздка</option>
+              <option value="custom">Інша дата</option>
+            </select>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);padding-bottom:8px">
+            <input type="checkbox" id="cdYearlyInput" checked> Щороку
+          </label>
+          <label class="field" style="flex:0 0 auto;min-width:auto;align-items:center">Колір
+            <input type="color" id="cdColorInput" value="#7c79d6" class="color-circle-input" aria-label="Колір картки">
+          </label>
+          <button type="button" class="btn primary" id="addCountdownBtn">+ Додати відлік</button>
+        </div>
+      </div>
+
+      <div class="countdown-grid" id="countdownGrid"></div>
+    </section>
+
+    <!-- 4. НОТАТКИ ТА СПРАВИ -->
+    <section class="view" id="view-notes">
+      <div class="panel notes-form">
+        <div class="home-section-title" id="noteFormTitle" style="margin-bottom:12px">Нова нотатка</div>
+        <div class="notes-type-row">
+          <button type="button" class="note-type-btn active" data-note-type="note">📝 Нотатка</button>
+          <button type="button" class="note-type-btn" data-note-type="todo">☑ Справа (що зробити)</button>
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-left:auto;cursor:pointer">
+            <input type="checkbox" id="notePinInput"> 📌 Закріпити вгорі
+          </label>
+        </div>
+        <textarea id="noteTextInput" class="note-textarea" placeholder="Напиши нотатку або справу..."></textarea>
+        <div class="notes-toolbar">
+          <div class="notes-toolbar-left">
+            <button type="button" class="emoji-toggle-btn" id="noteEmojiToggleBtn" aria-expanded="false" aria-controls="noteEmojiPicker">😊 Емодзі</button>
+            <div class="emoji-picker" id="noteEmojiPicker" role="menu" aria-label="Вибір емодзі"></div>
+            <button type="button" class="btn" id="cancelNoteEditBtn" style="display:none;padding:8px 12px">Скасувати</button>
+          </div>
+          <button type="button" class="btn primary" id="saveNoteBtn">+ Додати</button>
+        </div>
+      </div>
+
+      <div id="notesContainer"></div>
+    </section>
+
+    <!-- 5. СТАТИСТИКА ОЦІНОК ДНЯ -->
+    <section class="view" id="view-stats">
+      <div class="rating-stats-grid">
+        <div class="panel rating-stat-box">
+          <div class="stat-label">Середня оцінка <small>AVERAGE RATING</small></div>
+          <div class="rating-stat-num" id="statAvg">—</div>
+        </div>
+        <div class="panel rating-stat-box">
+          <div class="stat-label">Оцінено днів <small>RATED DAYS</small></div>
+          <div class="rating-stat-num" id="statCount">0</div>
+        </div>
+        <div class="panel rating-stat-box">
+          <div class="stat-label">Сьогодні <small>TODAY'S SCORE</small></div>
+          <div class="rating-stat-num" id="statToday">—</div>
+        </div>
+      </div>
+
+      <div class="panel rating-panel">
+        <div class="home-section-title">Динаміка оцінок</div>
+        <div class="rating-chart-wrap" id="ratingChartWrap"></div>
+        <div class="home-section-title">Розподіл оцінок</div>
+        <div class="rating-bars" id="ratingBars"></div>
+        <div class="home-section-title" style="margin-top:18px;margin-bottom:10px">Історія днів</div>
+        <div class="rating-history" id="ratingHistory"></div>
+      </div>
+    </section>
+
+    <div class="footer">Дані зберігаються локально в браузері та синхронізуються з Google Календарем при підключенні</div>
+  </div>
+</div>
+
+<!-- Модальне вікно Google Calendar -->
+<div class="modal-backdrop" id="gcalModal">
+  <div class="modal">
+    <h3>Синхронізація з Google Календарем</h3>
+    <p>Встав свій <b>Google OAuth Client ID</b>, щоб синхронізувати зміни, події та свята.</p>
+    <label class="field">Google Client ID <input type="text" id="gcalClientIdInput" placeholder="123456-abc.apps.googleusercontent.com"></label>
+    <label class="field">Calendar ID <input type="text" id="gcalCalendarIdInput" value="primary"></label>
+    <label class="field">Календар свят Google <input type="text" id="gcalHolidayIdInput" value="uk.ukrainian#holiday@group.v.calendar.google.com"></label>
+    <div class="modal-actions">
+      <button class="btn" id="gcalCloseBtn">Закрити</button>
+      <button class="btn" id="gcalPullBtn" style="display:none">Завантажити з Google</button>
+      <button class="btn primary" id="gcalConnectBtn">Підключити Google</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+(() => {
+  const STORAGE_KEY = 'personal-dashboard-calendar-v3';
+  const OLD_V2_KEY = 'personal-dashboard-calendar-v2';
+  const OLD_V1_KEY = 'personal-dashboard-calendar-v1';
+  const COUNTDOWNS_KEY = 'personal-dashboard-countdowns-v1';
+  const NOTES_KEY = 'personal-dashboard-notes-v1';
+  const RATINGS_KEY = 'dayRatings';
+  const GCAL_CFG_KEY = 'personal-dashboard-gcal-cfg';
+  const HOLIDAYS_KEY = 'personal-dashboard-holidays-v1';
+  const DEFAULT_HOLIDAY_CAL = 'uk.ukrainian#holiday@group.v.calendar.google.com';
+  const UNPAID_MINUTES_PER_SHIFT = 30;
+
+  const ukMonths = ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
+  const enMonths = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const ukFullMonths = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+  const ukWeekdays = ['неділя','понеділок','вівторок','середа','четвер','п’ятниця','субота'];
+  const statuses = {work:'Робочий',off:'Вихідний',important:'Подія'};
+  const cdLabels = {birthday:'День народження',holiday:'Свято / поїздка',custom:'Інша дата'};
+  const noteEmojis = ['😊','😄','😍','🥰','😎','🤔','😴','😭','🔥','⭐','✅','📌','💡','❤️','💜','🎉','📝','⏰','📅','💼','🏠','🛒','☕','💪','🎯','✨','🌿','🌸','☀️','🌙','🙏','👏'];
+
+  const $ = id => document.getElementById(id);
+  const keyFor = (y,m,d) => `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  function uid(){ return 'id_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36); }
+  function getTodayKey(){
+    const now = new Date();
+    return keyFor(now.getFullYear(), now.getMonth(), now.getDate());
+  }
+  function shiftDateKey(key, deltaDays){
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
+    const dt = m
+      ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + deltaDays)
+      : new Date();
+    if(!m) dt.setDate(dt.getDate() + deltaDays);
+    return keyFor(dt.getFullYear(), dt.getMonth(), dt.getDate());
+  }
+  function formatRatingDayLabel(key){
+    const todayKey = getTodayKey();
+    if(key === todayKey) return 'Сьогодні';
+    if(key === shiftDateKey(todayKey, -1)) return 'Вчора';
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
+    if(!m) return String(key || '');
+    return `${Number(m[3])} ${ukFullMonths[Number(m[2]) - 1]} ${m[1]}`;
+  }
+  function escapeHtml(str){
+    return String(str || '')
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+  function formatDateTime(iso){
+    const d = new Date(iso);
+    if(Number.isNaN(d.getTime())) return '';
+    return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()} о ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+
+  let entries = loadEntries();
+  let holidays = loadHolidays();
+  let countdowns = loadCountdowns();
+  let notes = loadNotes();
+  let dayRatings = loadDayRatings();
+  let ratingDateKey = getTodayKey();
+  let activeView = 'home';
+  let viewDate = new Date();
+  viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth(), 1);
+  let selectedKey = null;
+  let activeWeekIdx = null;
+  let newEventType = 'work';
+
+  // Стан нотаток
+  let newNoteType = 'note';
+  let editingNoteId = null;
+  let notesFilter = 'all';
+
+  let gcalCfg = JSON.parse(localStorage.getItem(GCAL_CFG_KEY) || `{"clientId":"","calendarId":"primary","holidayCalendarId":"${DEFAULT_HOLIDAY_CAL}"}`);
+  let accessToken = null;
+  let tokenClient = null;
+
+  function loadHolidays(){ try{ const r = JSON.parse(localStorage.getItem(HOLIDAYS_KEY)||'{}'); return r && typeof r==='object' ? r : {}; }catch{return {};} }
+  function saveHolidays(){ localStorage.setItem(HOLIDAYS_KEY, JSON.stringify(holidays)); }
+  function loadCountdowns(){
+    try{
+      const r = JSON.parse(localStorage.getItem(COUNTDOWNS_KEY)||'null');
+      if(Array.isArray(r)) return r;
+    }catch{}
+    return [
+      {id:uid(), title:'Новий рік', date:'2027-01-01', category:'holiday', yearly:false},
+      {id:uid(), title:'Різдво', date:'2026-12-25', category:'holiday', yearly:true}
+    ];
+  }
+  function saveCountdowns(){ localStorage.setItem(COUNTDOWNS_KEY, JSON.stringify(countdowns)); }
+
+  function loadNotes(){
+    try{
+      const r = JSON.parse(localStorage.getItem(NOTES_KEY)||'[]');
+      return Array.isArray(r) ? r : [];
+    }catch{return [];}
+  }
+  function saveNotes(){ localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); }
+
+  function loadDayRatings(){
+    try{
+      const r = JSON.parse(localStorage.getItem(RATINGS_KEY) || '{}');
+      return r && typeof r === 'object' && !Array.isArray(r) ? r : {};
+    }catch{return {};}
+  }
+  function saveDayRatings(){ localStorage.setItem(RATINGS_KEY, JSON.stringify(dayRatings)); }
+
+  function normalizeOne(val){
+    if(!val) return null;
+    if(typeof val === 'string') return ['work','off','important'].includes(val) ? {id:uid(),status:val,title:statuses[val],start:val==='work'?'09:00':null,end:val==='work'?'18:00':null,gcalId:null} : null;
+    if(typeof val === 'object' && ['work','off','important'].includes(val.status)){
+      return {id:val.id||uid(),status:val.status,title:val.title||statuses[val.status],start:val.start||(val.status==='work'?'09:00':null),end:val.end||(val.status==='work'?'18:00':null),gcalId:val.gcalId||null};
+    }
+    return null;
+  }
+  function normalizeMap(parsed){
+    const clean = {};
+    if(parsed && typeof parsed==='object' && !Array.isArray(parsed)){
+      for(const [k,v] of Object.entries(parsed)){
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
+        const arr = Array.isArray(v) ? v.map(normalizeOne).filter(Boolean) : [normalizeOne(v)].filter(Boolean);
+        if(arr.length) clean[k] = arr;
+      }
+    }
+    return clean;
+  }
+  function loadEntries(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(OLD_V2_KEY) || localStorage.getItem(OLD_V1_KEY) || '{}';
+      return normalizeMap(JSON.parse(raw));
+    }catch{return {};}
+  }
+  function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); }
+  function showToast(msg){
+    const t=$('toast'); t.textContent=msg; t.classList.add('show');
+    clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>t.classList.remove('show'),2500);
+  }
+
+  // Навігація
+  function switchView(viewName){
+    activeView = viewName;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewName));
+    const titles = {
+      home:'Головне меню',
+      calendar:'Календар і години',
+      countdowns:'Відлік до важливих дат',
+      notes:'Нотатки та справи',
+      stats:'Статистика оцінок дня'
+    };
+    $('pageTitle').textContent = titles[viewName] || 'Кабінет';
+    if(viewName === 'home') renderHome();
+    if(viewName === 'calendar') renderCalendar();
+    if(viewName === 'countdowns') renderCountdowns();
+    if(viewName === 'notes') renderNotes();
+    if(viewName === 'stats') renderStatsView();
+  }
+  document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+  document.querySelectorAll('.shortcut-card').forEach(c => c.addEventListener('click', () => switchView(c.dataset.jump)));
+  $('goCalendarFromHome').addEventListener('click', () => switchView('calendar'));
+
+  // Оцінка дня та статистика
+  function getRatingEntry(val){
+    if(val && typeof val === 'object'){
+      const score = Number(val.score || 0);
+      return score >= 1 && score <= 5 ? {score, note: String(val.note || '').trim()} : null;
+    }
+    const score = Number(val || 0);
+    return score >= 1 && score <= 5 ? {score, note: ''} : null;
+  }
+
+  function renderDayRating(){
+    const todayKey = getTodayKey();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(ratingDateKey)) ratingDateKey = todayKey;
+
+    const entry = getRatingEntry(dayRatings[ratingDateKey]);
+    const current = entry ? entry.score : 0;
+    const isToday = ratingDateKey === todayKey;
+
+    const titleEl = $('ratingCardTitle');
+    const datePillEl = $('ratingActiveDateLabel');
+    const nextBtn = $('nextRatingDayBtn');
+    const resetBtn = $('resetRatingDayBtn');
+    const statusEl = $('todayRatingStatus');
+    const noteEl = $('todayRatingNote');
+    const todayStatEl = $('statToday');
+    const previewEl = $('homeStatsPreview');
+
+    if(titleEl){
+      titleEl.textContent = isToday
+        ? 'Як пройшов сьогоднішній день?'
+        : `Оцінка за ${formatRatingDayLabel(ratingDateKey)}`;
+    }
+    if(datePillEl) datePillEl.textContent = formatRatingDayLabel(ratingDateKey);
+    if(nextBtn) nextBtn.disabled = isToday;
+    if(resetBtn) resetBtn.style.display = isToday ? 'none' : 'inline-block';
+
+    document.querySelectorAll('#todayStars .star-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.star) <= current);
+    });
+
+    if(noteEl && document.activeElement !== noteEl){
+      noteEl.value = entry ? entry.note : '';
+    }
+
+    if(statusEl){
+      statusEl.textContent = current
+        ? `Оцінка за ${formatRatingDayLabel(ratingDateKey).toLowerCase()}: ${current} з 5 (натисни іншу зірку, щоб змінити)`
+        : 'Обери від 1 до 5 зірочок — збережеться автоматично';
+    }
+
+    const todayEntry = getRatingEntry(dayRatings[todayKey]);
+    if(todayStatEl) todayStatEl.textContent = todayEntry ? `${todayEntry.score} ★` : '—';
+
+    const list = Object.entries(dayRatings)
+      .filter(([k]) => /^\d{4}-\d{2}-\d{2}$/.test(k))
+      .map(([k,v]) => [k, getRatingEntry(v)])
+      .filter(([,e]) => Boolean(e));
+
+    if(previewEl){
+      if(!list.length){
+        previewEl.textContent = 'Середня оцінка, розподіл зірочок та історія';
+      } else {
+        const avg = (list.reduce((acc,[,e]) => acc + e.score, 0) / list.length).toFixed(1);
+        previewEl.textContent = `Середня: ${avg} ★ · Оцінено днів: ${list.length}`;
+      }
+    }
+  }
+
+  function renderRatingChart(sortedDesc){
+    const wrap = $('ratingChartWrap');
+    if(!wrap) return;
+    const points = [...sortedDesc].reverse().slice(-14);
+    if(!points.length){
+      wrap.innerHTML = '<div class="empty-day-note" style="padding:8px 10px">Додай перші оцінки, щоб побачити графік змін.</div>';
+      return;
+    }
+
+    const h = 160, padTop = 22, padBottom = 34, padLeft = 32, padRight = 24;
+    const step = points.length > 1 ? 56 : 0;
+    const w = Math.max(460, padLeft + padRight + (points.length - 1) * step);
+    const chartH = h - padTop - padBottom;
+    const yFor = s => padTop + chartH - ((s - 1) / 4) * chartH;
+    const xFor = i => points.length === 1 ? w / 2 : padLeft + i * ((w - padLeft - padRight) / (points.length - 1));
+
+    const gridLines = [1,2,3,4,5].map(s => {
+      const y = yFor(s);
+      return `<line x1="${padLeft}" y1="${y}" x2="${w - padRight}" y2="${y}" stroke="rgba(120,128,153,.2)" stroke-dasharray="3 3"/>
+              <text x="${padLeft - 10}" y="${y + 4}" text-anchor="end" font-size="10" fill="#788099">${s}</text>`;
+    }).join('');
+
+    const coords = points.map(([,e], i) => `${xFor(i)},${yFor(e.score)}`).join(' ');
+    const areaCoords = `${xFor(0)},${yFor(1)} ${coords} ${xFor(points.length - 1)},${yFor(1)}`;
+    const dots = points.map(([date, e], i) => {
+      const x = xFor(i), y = yFor(e.score);
+      const shortDate = `${date.slice(8,10)}.${date.slice(5,7)}`;
+      const title = `${date}: ${e.score}/5${e.note ? ' — ' + e.note : ''}`;
+      return `<g><title>${escapeHtml(title)}</title>
+        <circle cx="${x}" cy="${y}" r="5" fill="#7776c9" stroke="#fff" stroke-width="2"/>
+        <text x="${x}" y="${y - 10}" text-anchor="middle" font-size="10" font-weight="700" fill="#54539c">${e.score}</text>
+        <text x="${x}" y="${h - 10}" text-anchor="middle" font-size="10" fill="#788099">${shortDate}</text>
+      </g>`;
+    }).join('');
+
+    wrap.innerHTML = `<svg class="rating-chart-svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Горизонтальний графік зміни оцінок дня">
+      <defs>
+        <linearGradient id="ratingAreaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7776c9" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#7776c9" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>
+      ${gridLines}
+      ${points.length > 1 ? `<polygon points="${areaCoords}" fill="url(#ratingAreaGrad)"/>` : ''}
+      ${points.length > 1 ? `<polyline fill="none" stroke="#7776c9" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${coords}"/>` : ''}
+      ${dots}
+    </svg>`;
+  }
+
+  function renderStatsView(){
+    renderDayRating();
+    const list = Object.entries(dayRatings)
+      .filter(([k]) => /^\d{4}-\d{2}-\d{2}$/.test(k))
+      .map(([k,v]) => [k, getRatingEntry(v)])
+      .filter(([,e]) => Boolean(e))
+      .sort((a,b) => b[0].localeCompare(a[0]));
+
+    const count = list.length;
+    const sum = list.reduce((acc,[,e]) => acc + e.score, 0);
+    if($('statAvg')) $('statAvg').textContent = count ? `${(sum / count).toFixed(1)} ★` : '—';
+    if($('statCount')) $('statCount').textContent = String(count);
+
+    renderRatingChart(list);
+
+    if($('ratingBars')){
+      $('ratingBars').innerHTML = [5,4,3,2,1].map(star => {
+        const n = list.filter(([,e]) => e.score === star).length;
+        const pct = count ? Math.round((n / count) * 100) : 0;
+        return `<div class="rating-bar-row"><span>${star} ★</span><div class="rating-track"><div class="rating-fill" style="width:${pct}%"></div></div><span>${n}</span></div>`;
+      }).join('');
+    }
+
+    if($('ratingHistory')){
+      $('ratingHistory').innerHTML = count
+        ? list.map(([date,e]) => {
+            const safeNote = e.note ? escapeHtml(e.note) : '';
+            return `<div class="rating-item">
+              <div class="rating-item-main">
+                <strong>${date}</strong>
+                ${safeNote ? `<span class="rating-item-note">${safeNote}</span>` : ''}
+              </div>
+              <span class="rating-stars-txt">${'★'.repeat(e.score)}${'☆'.repeat(5 - e.score)} (${e.score}/5)</span>
+            </div>`;
+          }).join('')
+        : '<div class="empty-day-note">Поки немає збережених оцінок. Постав зірочки на головній.</div>';
+    }
+  }
+
+  // Перемикання днів у блоці оцінки дня
+  $('prevRatingDayBtn')?.addEventListener('click', () => {
+    ratingDateKey = shiftDateKey(ratingDateKey || getTodayKey(), -1);
+    renderDayRating();
+  });
+$('noteTextInput')?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.isComposing || e.shiftKey) return;
+    e.preventDefault();
+    $('saveNoteBtn')?.click();
+  });
+  $('nextRatingDayBtn')?.addEventListener('click', () => {
+    const todayKey = getTodayKey();
+    const current = ratingDateKey || todayKey;
+    if(current >= todayKey) return;
+    const next = shiftDateKey(current, 1);
+    ratingDateKey = next > todayKey ? todayKey : next;
+    renderDayRating();
+  });
+
+  $('resetRatingDayBtn')?.addEventListener('click', () => {
+    ratingDateKey = getTodayKey();
+    renderDayRating();
+  });
+
+  document.querySelectorAll('#todayStars .star-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = Number(btn.dataset.star);
+      const prev = getRatingEntry(dayRatings[ratingDateKey]);
+      const note = ($('todayRatingNote')?.value || '').trim();
+      if(prev && prev.score === val){
+        delete dayRatings[ratingDateKey];
+        if($('todayRatingNote')) $('todayRatingNote').value = '';
+        saveDayRatings();
+        renderStatsView();
+        showToast('Оцінку знято');
+      } else {
+        dayRatings[ratingDateKey] = {score: val, note};
+        saveDayRatings();
+        renderStatsView();
+        showToast(`Оцінено (${formatRatingDayLabel(ratingDateKey)}) на ${val} ★`);
+      }
+    });
+  });
+
+  $('saveTodayNoteBtn')?.addEventListener('click', () => {
+    const prev = getRatingEntry(dayRatings[ratingDateKey]);
+    if(!prev){
+      showToast('Спочатку обери оцінку (1–5 зірочок)');
+      return;
+    }
+    dayRatings[ratingDateKey] = {score: prev.score, note: ($('todayRatingNote')?.value || '').trim()};
+    saveDayRatings();
+    renderStatsView();
+    showToast('Коментар збережено');
+    function saveDayComment(){
+    const note = ($('todayRatingNote')?.value || '').trim();
+    const prev = getRatingEntry(dayRatings[ratingDateKey]);
+    if(!prev && !note){
+      showToast('Спочатку обери оцінку (1–5 зірочок) або напиши коментар');
+      return;
+    }
+    const score = prev ? prev.score : 3;
+    dayRatings[ratingDateKey] = {score, note};
+    saveDayRatings();
+    renderStatsView();
+    showToast(prev ? 'Коментар збережено' : 'Збережено коментар і оцінку 3 ★');
+  }
+
+  $('saveTodayNoteBtn')?.addEventListener('click', saveDayComment);
+
+  $('todayRatingNote')?.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' && !e.shiftKey){
+      e.preventDefault();
+      saveDayComment();
+    }
+  });
+
+  });
+
+  // Головне меню
+  function updateHomeNotesPreview(){
+    const el = $('homeNotesPreview');
+    if(!el) return;
+    const total = notes.length;
+    const pinnedCount = notes.filter(n => n.pinned).length;
+    const openTodos = notes.filter(n => n.type === 'todo' && !n.done).length;
+    if(!total){
+      el.textContent = 'Закріплені головні нотатки та список справ';
+      return;
+    }
+    const parts = [];
+    if(pinnedCount) parts.push(`Закріплено: ${pinnedCount}`);
+    if(openTodos) parts.push(`Справ: ${openTodos}`);
+    if(!parts.length) parts.push(`Усього: ${total}`);
+    el.textContent = parts.join(' · ');
+  }
+
+  function renderHome(){
+    renderDayRating();
+    updateHomeNotesPreview();
+    const now = new Date();
+    const todayKey = keyFor(now.getFullYear(), now.getMonth(), now.getDate());
+    $('homeTodayDate').textContent = `${now.getDate()} ${ukFullMonths[now.getMonth()]} ${now.getFullYear()}, ${ukWeekdays[now.getDay()]}`;
+
+    const listEl = $('homeTodayEvents');
+    listEl.innerHTML = '';
+    const hList = (holidays[todayKey] || []).map(h => ({cls:'holiday', title:`🎉 ${h}`, meta:'Свято'}));
+    const eList = (entries[todayKey] || []).map(ev => ({
+      cls: ev.status,
+      title: ev.title || statuses[ev.status],
+      meta: ev.start && ev.end ? `${ev.start}–${ev.end}` : statuses[ev.status]
+    }));
+    const items = [...hList, ...eList];
+    $('homeTodaySummary').textContent = items.length ? `Заплановано подій: ${items.length}` : 'На сьогодні подій не заплановано';
+
+    if(!items.length){
+      listEl.innerHTML = '<div class="empty-day-note">Сьогодні вільний день — можна додати подію в календарі.</div>';
+    } else {
+      items.forEach(it => {
+        const div = document.createElement('div');
+        div.className = `today-ev ${it.cls}`;
+        div.innerHTML = `<b>${escapeHtml(it.title)}</b><span style="font-size:11px;color:var(--muted)">${escapeHtml(it.meta)}</span>`;
+        listEl.appendChild(div);
+      });
+    }
+
+    const upcoming = countdowns.map(c => ({...c, ...computeCountdown(c)})).sort((a,b) => a.diffDays - b.diffDays);
+    if(upcoming.length){
+      const top = upcoming[0];
+      $('homeCountdownPreview').textContent = `Найближче: ${top.title} — ${formatDiffText(top.diffDays)}`;
+    }
+  }
+
+  // Нотатки та справи
+  function initEmojiPicker(){
+    const picker = $('noteEmojiPicker');
+    if(!picker) return;
+    picker.innerHTML = noteEmojis.map(em => `<button type="button" class="emoji-btn" data-emoji="${em}" aria-label="Вставити ${em}">${em}</button>`).join('');
+    picker.addEventListener('click', e => {
+      const btn = e.target.closest('.emoji-btn');
+      if(!btn) return;
+      const emoji = btn.dataset.emoji;
+      const ta = $('noteTextInput');
+      if(!ta) return;
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      ta.value = ta.value.slice(0, start) + emoji + ta.value.slice(end);
+      ta.focus();
+      const pos = start + emoji.length;
+      ta.setSelectionRange(pos, pos);
+    });
+  }
+  initEmojiPicker();
+
+  $('noteEmojiToggleBtn')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const picker = $('noteEmojiPicker');
+    const isOpen = picker.classList.toggle('show');
+    $('noteEmojiToggleBtn').setAttribute('aria-expanded', String(isOpen));
+  });
+  document.addEventListener('click', e => {
+    const picker = $('noteEmojiPicker');
+    if(!picker || !picker.classList.contains('show')) return;
+    if(!e.target.closest('#noteEmojiPicker') && !e.target.closest('#noteEmojiToggleBtn')){
+      picker.classList.remove('show');
+      $('noteEmojiToggleBtn')?.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.querySelectorAll('.note-type-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      newNoteType = btn.dataset.noteType;
+      document.querySelectorAll('.note-type-btn').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  document.querySelectorAll('.notes-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      notesFilter = btn.dataset.noteFilter;
+      document.querySelectorAll('.notes-filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderNotes();
+    });
+  });
+
+  function resetNoteForm(){
+    editingNoteId = null;
+    $('noteFormTitle').textContent = 'Нова нотатка';
+    $('saveNoteBtn').textContent = '+ Додати';
+    $('cancelNoteEditBtn').style.display = 'none';
+    $('noteTextInput').value = '';
+    $('notePinInput').checked = false;
+    newNoteType = 'note';
+    document.querySelectorAll('.note-type-btn').forEach(b => b.classList.toggle('active', b.dataset.noteType === 'note'));
+  }
+
+  $('cancelNoteEditBtn')?.addEventListener('click', resetNoteForm);
+
+  $('saveNoteBtn')?.addEventListener('click', () => {
+    const text = $('noteTextInput').value.trim();
+    if(!text){ showToast('Введи текст нотатки або справи'); return; }
+    const pinned = $('notePinInput').checked;
+    const nowIso = new Date().toISOString();
+    
+
+    if(editingNoteId){
+      const target = notes.find(n => n.id === editingNoteId);
+      if(target){
+        target.text = text;
+        target.type = newNoteType;
+        target.pinned = pinned;
+        target.updatedAt = nowIso; // createdAt залишається незмінним
+        saveNotes();
+        renderNotes();
+        updateHomeNotesPreview();
+        showToast('Нотатку оновлено');
+      }
+      resetNoteForm();
+      return;
+    }
+
+    notes.push({
+      id: uid(),
+      type: newNoteType,
+      text,
+      pinned,
+      done: false,
+      createdAt: nowIso,
+      updatedAt: null
+    });
+    saveNotes();
+    resetNoteForm();
+    renderNotes();
+    updateHomeNotesPreview();
+    showToast(newNoteType === 'todo' ? 'Справу додано' : 'Нотатку додано');
+  });
+
+  function createNoteCard(note){
+    const card = document.createElement('div');
+    card.className = 'note-card' + (note.pinned ? ' pinned' : '');
+    const isTodo = note.type === 'todo';
+    const createdStr = formatDateTime(note.createdAt);
+    const updatedStr = note.updatedAt ? formatDateTime(note.updatedAt) : '';
+
+    card.innerHTML = `
+      <div>
+        <div class="note-card-top">
+          <span class="note-badge ${isTodo ? 'todo' : 'note'}">${isTodo ? '☑ Справа' : '📝 Нотатка'}</span>
+          <div class="note-actions">
+            <button type="button" class="note-icon-btn ${note.pinned ? 'pinned' : ''}" data-action="pin" title="${note.pinned ? 'Відкріпити' : 'Закріпити вгорі'}">${note.pinned ? '📌 Закріплено' : '📌'}</button>
+            <button type="button" class="note-icon-btn" data-action="edit" title="Редагувати">✎</button>
+            <button type="button" class="note-icon-btn danger" data-action="delete" title="Видалити">✕</button>
+          </div>
+        </div>
+        ${isTodo
+          ? `<div class="note-todo-row"><input type="checkbox" class="note-todo-check" ${note.done ? 'checked' : ''} aria-label="Позначити виконаною"><div class="note-text ${note.done ? 'done' : ''}">${escapeHtml(note.text)}</div></div>`
+          : `<div class="note-text">${escapeHtml(note.text)}</div>`
+        }
+      </div>
+      <div class="note-meta">
+        <span>Створено: ${createdStr || '—'}</span>
+        ${updatedStr ? `<span>Змінено: ${updatedStr}</span>` : ''}
+      </div>
+    `;
+
+    card.querySelector('[data-action="pin"]')?.addEventListener('click', () => {
+      note.pinned = !note.pinned;
+      saveNotes();
+      renderNotes();
+      updateHomeNotesPreview();
+      showToast(note.pinned ? 'Закріплено вгорі' : 'Відкріплено');
+    });
+
+    card.querySelector('[data-action="edit"]')?.addEventListener('click', () => {
+      editingNoteId = note.id;
+      newNoteType = note.type || 'note';
+      document.querySelectorAll('.note-type-btn').forEach(b => b.classList.toggle('active', b.dataset.noteType === newNoteType));
+      $('noteTextInput').value = note.text;
+      $('notePinInput').checked = !!note.pinned;
+      $('noteFormTitle').textContent = 'Редагування нотатки';
+      $('saveNoteBtn').textContent = 'Зберегти зміни';
+      $('cancelNoteEditBtn').style.display = 'inline-block';
+      $('noteTextInput').focus();
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+
+    card.querySelector('[data-action="delete"]')?.addEventListener('click', () => {
+      if(editingNoteId === note.id) resetNoteForm();
+      notes = notes.filter(n => n.id !== note.id);
+      saveNotes();
+      renderNotes();
+      updateHomeNotesPreview();
+      showToast('Видалено');
+    });
+
+    card.querySelector('.note-todo-check')?.addEventListener('change', e => {
+      note.done = e.target.checked;
+      saveNotes();
+      renderNotes();
+      updateHomeNotesPreview();
+    });
+
+    return card;
+  }
+
+  function renderNotes(){
+    const container = $('notesContainer');
+    if(!container) return;
+    container.innerHTML = '';
+
+    if(!notes.length){
+      container.innerHTML = '<div class="panel" style="padding:20px"><div class="empty-day-note">Поки немає нотаток. Додай першу вище.</div></div>';
+      return;
+    }
+
+    const byCreatedDesc = (a,b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    const pinnedList = notes.filter(n => n.pinned).sort(byCreatedDesc);
+    const regularList = notes.filter(n => !n.pinned).sort(byCreatedDesc);
+
+    if(pinnedList.length){
+      const h = document.createElement('div');
+      h.className = 'notes-section-title';
+      h.textContent = `📌 Закріплені (${pinnedList.length})`;
+      container.appendChild(h);
+      const grid = document.createElement('div');
+      grid.className = 'notes-list';
+      pinnedList.forEach(n => grid.appendChild(createNoteCard(n)));
+      container.appendChild(grid);
+    }
+
+    if(regularList.length){
+      const h = document.createElement('div');
+      h.className = 'notes-section-title';
+      h.textContent = pinnedList.length ? `Усі нотатки та справи (${regularList.length})` : `Нотатки та справи (${regularList.length})`;
+      container.appendChild(h);
+      const grid = document.createElement('div');
+      grid.className = 'notes-list';
+      regularList.forEach(n => grid.appendChild(createNoteCard(n)));
+      container.appendChild(grid);
+    }
+  }
+
+  // Підрахунки годин
+  function parseMinutes(hhmm){ if(!hhmm||!hhmm.includes(':')) return 0; const [h,m]=hhmm.split(':').map(Number); return h*60+m; }
+  function calcShiftMinutes(ev){
+    if(!ev||ev.status!=='work'||!ev.start||!ev.end) return {total:0,paid:0,unpaid:0};
+    let diff = parseMinutes(ev.end) - parseMinutes(ev.start);
+    if(diff<0) diff+=1440;
+    if(!diff) return {total:0,paid:0,unpaid:0};
+    const unpaid = Math.min(diff, UNPAID_MINUTES_PER_SHIFT);
+    return {total:diff, paid:Math.max(0,diff-unpaid), unpaid};
+  }
+  function formatHours(mins){ const h=Math.floor(mins/60), m=Math.round(mins%60); return m?`${h} год ${m} хв`:`${h} год`; }
+  function formatShortHours(mins){ const hrs=mins/60; return Number.isInteger(hrs)?`${hrs}г`:`${hrs.toFixed(1)}г`; }
+  function getStatsForKeys(keys){
+    let shifts=0,total=0,paid=0,unpaid=0;
+    keys.forEach(k => (entries[k]||[]).forEach(ev => {
+      if(ev.status==='work'){ shifts++; const c=calcShiftMinutes(ev); total+=c.total; paid+=c.paid; unpaid+=c.unpaid; }
+    }));
+    return {shifts,total,paid,unpaid};
+  }
+  function updateWeekBanner(weekIdx, weekLabel, keys){
+    const s = getStatsForKeys(keys);
+    $('weekBannerTitle').innerHTML = `Тиждень ${weekIdx+1} <span>(${weekLabel})</span>`;
+    $('wPaid').textContent = formatHours(s.paid);
+    $('wTotal').textContent = formatHours(s.total);
+    $('wShifts').textContent = s.shifts;
+  }
+
+  function renderCalendar(){
+    const y=viewDate.getFullYear(), m=viewDate.getMonth();
+    $('monthTitle').firstChild.textContent = `${ukMonths[m]} ${y}`;
+    $('monthEnglish').textContent = `${enMonths[m]} ${y}`;
+    const offset = (new Date(y,m,1).getDay()+6)%7;
+    const totalDays = new Date(y,m+1,0).getDate();
+    const now = new Date();
+    const todayKey = keyFor(now.getFullYear(),now.getMonth(),now.getDate());
+
+    const monthKeys = [];
+    for(let d=1;d<=totalDays;d++) monthKeys.push(keyFor(y,m,d));
+    const ms = getStatsForKeys(monthKeys);
+    $('monthTotalHours').textContent = formatHours(ms.total);
+    $('monthPaidHours').textContent = formatHours(ms.paid);
+    $('monthUnpaidHours').textContent = formatHours(ms.unpaid);
+    $('monthDaysCount').textContent = `${ms.shifts} робочих змін у цьому місяці`;
+
+    const container = $('weeksGrid');
+    container.innerHTML = '';
+    let cells = [];
+    const prevLast = new Date(y,m,0).getDate();
+    for(let i=offset-1;i>=0;i--){ const d=prevLast-i, dt=new Date(y,m-1,d); cells.push({y:dt.getFullYear(),m:dt.getMonth(),d,isOther:true}); }
+    for(let d=1;d<=totalDays;d++) cells.push({y,m,d,isOther:false});
+    let nd=1; while(cells.length%7!==0){ const dt=new Date(y,m+1,nd); cells.push({y:dt.getFullYear(),m:dt.getMonth(),d:nd,isOther:true}); nd++; }
+
+    const weekCount = cells.length/7;
+    for(let w=0;w<weekCount;w++){
+      const row = document.createElement('div');
+      row.className = 'week-row' + (activeWeekIdx===w?' active-week':'');
+      const slice = cells.slice(w*7,w*7+7);
+      const weekKeys = slice.map(c=>keyFor(c.y,c.m,c.d));
+      const f=slice[0], l=slice[slice.length-1];
+      const weekLabel = f.m===l.m ? `${f.d}–${l.d} ${ukFullMonths[f.m]}` : `${f.d} ${ukFullMonths[f.m]} – ${l.d} ${ukFullMonths[l.m]}`;
+
+      const wBtn = document.createElement('button');
+      wBtn.type='button'; wBtn.className='week-btn'; wBtn.innerHTML=`Т${w+1}<small>тиж</small>`;
+      const activate = ()=>{ activeWeekIdx=w; document.querySelectorAll('.week-row').forEach((r,i)=>r.classList.toggle('active-week',i===w)); updateWeekBanner(w,weekLabel,weekKeys); };
+      row.addEventListener('mouseenter',activate); wBtn.addEventListener('click',activate);
+      row.appendChild(wBtn);
+
+      slice.forEach(cell=>{
+        const key=keyFor(cell.y,cell.m,cell.d);
+        const btn=document.createElement('button');
+        btn.type='button';
+        btn.className='day'+(cell.isOther?' other-month':'')+(key===todayKey?' today':'')+(key===selectedKey?' selected':'');
+        btn.innerHTML=`<div class="day-head"><span class="day-number">${cell.d}</span></div>`;
+        const stack=document.createElement('div'); stack.className='events-stack';
+        const all=[...(holidays[key]||[]).map(h=>({type:'holiday',title:h})), ...(entries[key]||[]).map(ev=>({type:ev.status,ev}))];
+        all.slice(0,3).forEach(it=>{
+          const pill=document.createElement('div'); pill.className=`ev-pill ${it.type}`;
+          if(it.type==='holiday'){ pill.innerHTML=`<span>${escapeHtml(it.title)}</span>`; pill.title=it.title; }
+          else{
+            const ev=it.ev;
+            const c=ev.status==='work'?calcShiftMinutes(ev):null;
+            pill.innerHTML=`<span>${escapeHtml(ev.title||statuses[ev.status])}</span>${c?`<small>${formatShortHours(c.total)}</small>`:''}`;
+          }
+          stack.appendChild(pill);
+        });
+        if(all.length>3){ const mEl=document.createElement('div'); mEl.className='more-pill'; mEl.textContent=`+ ще ${all.length-3}`; stack.appendChild(mEl); }
+        btn.appendChild(stack);
+        btn.addEventListener('click',()=>{ selectedKey=key; activate(); renderCalendar(); openEditor(key); });
+        row.appendChild(btn);
+      });
+      container.appendChild(row);
+    }
+    if(activeWeekIdx!==null && activeWeekIdx<weekCount){
+      const slice=cells.slice(activeWeekIdx*7,activeWeekIdx*7+7), f=slice[0], l=slice[slice.length-1];
+      updateWeekBanner(activeWeekIdx, f.m===l.m?`${f.d}–${l.d} ${ukFullMonths[f.m]}`:`${f.d} ${ukFullMonths[f.m]} – ${l.d} ${ukFullMonths[l.m]}`, slice.map(c=>keyFor(c.y,c.m,c.d)));
+    }
+  }
+
+  function updateShiftPreview(){
+    const c = calcShiftMinutes({status:'work',start:$('startTimeInput').value,end:$('endTimeInput').value});
+    $('shiftPreview').textContent = `Разом: ${formatHours(c.total)} · Оплачувані: ${formatHours(c.paid)}`;
+  }
+
+  function renderEditorList(key){
+    const listEl=$('dayEventsList'); listEl.innerHTML='';
+    const hList=holidays[key]||[], eList=entries[key]||[];
+    if(!hList.length && !eList.length){ listEl.innerHTML='<div class="empty-day-note">На цей день ще немає подій.</div>'; return; }
+    hList.forEach(h=>{ const d=document.createElement('div'); d.className='day-event-row'; d.innerHTML=`<div class="day-event-info"><b>🎉 ${escapeHtml(h)}</b><small>Свято з Google Календаря</small></div>`; listEl.appendChild(d); });
+    eList.forEach(ev=>{
+      const row=document.createElement('div'); row.className='day-event-row';
+      const c=ev.status==='work'?calcShiftMinutes(ev):null;
+      const meta=c?`Робочий · ${ev.start}–${ev.end} (оплач. ${formatHours(c.paid)})`:`${statuses[ev.status]}${ev.start?` · ${ev.start}–${ev.end}`:''}`;
+      row.innerHTML=`<div class="day-event-info"><b>${escapeHtml(ev.title||statuses[ev.status])}</b><small>${escapeHtml(meta)}</small></div>`;
+      const del=document.createElement('button'); del.type='button'; del.className='btn danger'; del.style.padding='6px 10px'; del.style.fontSize='11px'; del.textContent='Видалити';
+      del.addEventListener('click',()=>{
+        entries[key]=(entries[key]||[]).filter(x=>x.id!==ev.id);
+        if(!entries[key].length) delete entries[key];
+        save(); renderCalendar(); renderEditorList(key); showToast('Подію видалено');
+        if(accessToken && ev.gcalId) deleteFromGoogle(ev.gcalId);
+      });
+      row.appendChild(del); listEl.appendChild(row);
+    });
+  }
+
+  function openEditor(key){
+    const [y,m,d]=key.split('-').map(Number);
+    $('editorTitle').innerHTML=`${d} ${ukFullMonths[m-1]} ${y}<small>УСІ ПОДІЇ ЦЬОГО ДНЯ</small>`;
+    $('editor').classList.add('show'); renderEditorList(key); updateShiftPreview();
+  }
+
+  document.querySelectorAll('.choice').forEach(btn=>btn.addEventListener('click',()=>{
+    newEventType=btn.dataset.type;
+    document.querySelectorAll('.choice').forEach(b=>b.classList.toggle('active',b===btn));
+    $('timeFields').classList.toggle('show', newEventType==='work'||newEventType==='important');
+    $('shiftPreview').classList.toggle('show', newEventType==='work');
+  }));
+  $('startTimeInput').addEventListener('input',updateShiftPreview);
+  $('endTimeInput').addEventListener('input',updateShiftPreview);
+  $('addEventBtn').addEventListener('click',()=>{
+    if(!selectedKey) return;
+    const ev={id:uid(),status:newEventType,title:$('evTitleInput').value.trim()||statuses[newEventType],start:(newEventType==='work'||newEventType==='important')?$('startTimeInput').value:null,end:(newEventType==='work'||newEventType==='important')?$('endTimeInput').value:null,gcalId:null};
+    if(!entries[selectedKey]) entries[selectedKey]=[];
+    entries[selectedKey].push(ev); $('evTitleInput').value='';
+    save(); renderCalendar(); renderEditorList(selectedKey); showToast('Подію додано');
+    if(accessToken && ev.status==='work') syncSingleToGoogle(selectedKey,ev);
+  });
+  $('closeEditor').addEventListener('click',()=>{$('editor').classList.remove('show');selectedKey=null;renderCalendar();});
+  $('prevMonth').addEventListener('click',()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()-1,1);selectedKey=null;activeWeekIdx=null;$('editor').classList.remove('show');renderCalendar();});
+  $('nextMonth').addEventListener('click',()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+1,1);selectedKey=null;activeWeekIdx=null;$('editor').classList.remove('show');renderCalendar();});
+  $('todayBtn').addEventListener('click',()=>{const n=new Date();viewDate=new Date(n.getFullYear(),n.getMonth(),1);selectedKey=null;activeWeekIdx=null;$('editor').classList.remove('show');renderCalendar();});
+
+  // Відлік дат
+  function computeCountdown(item){
+    const now=new Date(); const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    const [y,m,d]=item.date.split('-').map(Number);
+    let target=new Date(y,m-1,d);
+    if(item.yearly){
+      target=new Date(today.getFullYear(),m-1,d);
+      if(target<today) target=new Date(today.getFullYear()+1,m-1,d);
+    }
+    const diffDays=Math.round((target-today)/86400000);
+    return {diffDays, nextDate:target};
+  }
+  function formatDiffText(diff){
+    if(diff===0) return 'Сьогодні!';
+    if(diff>0) return `через ${diff} дн.`;
+    return `минуло ${Math.abs(diff)} дн.`;
+  }
+  function renderCountdowns(){
+    const grid = $('countdownGrid');
+    if(!grid) return;
+    grid.innerHTML = '';
+
+    const colorMap = {lavender:'#7c79d6', mint:'#439978', peach:'#d98a52', sky:'#5a96d6', rose:'#cf6f94'};
+    const sorted = countdowns
+      .map(c => ({...c, ...computeCountdown(c)}))
+      .sort((a,b) => a.diffDays - b.diffDays);
+
+    const pencilSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+
+    sorted.forEach(item => {
+      const hex = (item.color && item.color.startsWith('#')) ? item.color : (colorMap[item.color] || '#7c79d6');
+      const card = document.createElement('div');
+      card.className = 'cd-card color-custom';
+      card.style.background = `linear-gradient(145deg, ${hex}, ${hex}cc)`;
+      card.style.color = '#fff';
+      card.style.borderColor = 'transparent';
+
+      const dStr = `${item.nextDate.getDate()} ${ukFullMonths[item.nextDate.getMonth()]} ${item.nextDate.getFullYear()}`;
+      card.innerHTML = `
+        <div>
+          <span class="cd-tag ${item.category}" style="background:rgba(255,255,255,.24);color:#fff">${cdLabels[item.category] || 'Дата'}</span>
+          <div class="cd-title">${escapeHtml(item.title)}</div>
+          <div class="cd-days" style="margin-top:8px;color:#fff">${formatDiffText(item.diffDays)}</div>
+        </div>
+        <div class="cd-foot">
+          <span class="cd-date" style="color:rgba(255,255,255,.9)">${dStr}${item.yearly ? ' · щороку' : ''}</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <div class="cd-edit-color-wrap" title="Змінити колір картки">
+              <button type="button" class="cd-edit-color-btn" aria-label="Змінити колір картки">${pencilSvg}</button>
+              <input type="color" class="cd-color-picker-hidden" value="${hex}">
+            </div>
+            <button type="button" class="btn danger" style="padding:5px 9px;font-size:10px">Видалити</button>
+          </div>
+        </div>
+      `;
+
+      const colorInput = card.querySelector('.cd-color-picker-hidden');
+      if(colorInput){
+        colorInput.addEventListener('input', e => {
+          const nextHex = e.target.value;
+          card.style.background = `linear-gradient(145deg, ${nextHex}, ${nextHex}cc)`;
+          const orig = countdowns.find(x => x.id === item.id);
+          if(orig){ orig.color = nextHex; saveCountdowns(); }
+        });
+      }
+
+      const delBtn = card.querySelector('.btn.danger');
+      if(delBtn){
+        delBtn.addEventListener('click', () => {
+          countdowns = countdowns.filter(x => x.id !== item.id);
+          saveCountdowns();
+          renderCountdowns();
+          renderHome();
+          showToast('Відлік видалено');
+        });
+      }
+
+      grid.appendChild(card);
+    });
+  }
+
+  $('addCountdownBtn').addEventListener('click',()=>{
+    const title=$('cdTitleInput').value.trim(), date=$('cdDateInput').value;
+    if(!title||!date){ showToast('Вкажи назву та дату'); return; }
+    countdowns.push({id:uid(),title,date,category:$('cdCategoryInput').value,yearly:$('cdYearlyInput').checked,color:$('cdColorInput').value});
+    $('cdTitleInput').value=''; saveCountdowns(); renderCountdowns(); renderHome(); showToast('Відлік додано');
+  });
+
+  // Експорт / Імпорт JSON
+  $('exportBtn').addEventListener('click',()=>{
+    const payload={format:'personal-dashboard-calendar',version:5,exportedAt:new Date().toISOString(),entries,countdowns,dayRatings,notes};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob); const a=document.createElement('a');
+    a.href=url; a.download=`my-cabinet-backup-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); showToast('Копію збережено');
+  });
+  $('importBtn').addEventListener('click',()=>$('fileInput').click());
+  $('fileInput').addEventListener('change',async e=>{
+    const file=e.target.files[0]; if(!file) return;
+    try{
+      const data=JSON.parse(await file.text());
+      const clean=normalizeMap(data.entries||data);
+      if(!confirm('Завантажити копію? Поточні дані буде замінено.')) return;
+      entries=clean;
+      if(Array.isArray(data.countdowns)){ countdowns=data.countdowns; saveCountdowns(); }
+      if(Array.isArray(data.notes)){ notes=data.notes; saveNotes(); }
+      if(data.dayRatings && typeof data.dayRatings==='object' && !Array.isArray(data.dayRatings)){
+        dayRatings=data.dayRatings; saveDayRatings();
+      }
+      save(); switchView(activeView); showToast('Копію завантажено');
+    }catch{ showToast('Не вдалося прочитати JSON'); }
+    finally{ e.target.value=''; }
+  });
+
+  // Google Calendar
+  $('gcalOpenBtn').addEventListener('click',()=>{
+    $('gcalClientIdInput').value=gcalCfg.clientId||'';
+    $('gcalCalendarIdInput').value=gcalCfg.calendarId||'primary';
+    $('gcalHolidayIdInput').value=gcalCfg.holidayCalendarId||DEFAULT_HOLIDAY_CAL;
+    $('gcalModal').classList.add('show');
+  });
+  $('gcalCloseBtn').addEventListener('click',()=>$('gcalModal').classList.remove('show'));
+  $('gcalConnectBtn').addEventListener('click',()=>{
+    const clientId=$('gcalClientIdInput').value.trim();
+    const calendarId=$('gcalCalendarIdInput').value.trim()||'primary';
+    const holidayCalendarId=($('gcalHolidayIdInput')?.value||'').trim()||DEFAULT_HOLIDAY_CAL;
+    if(!clientId){ showToast('Встав Google Client ID'); return; }
+    gcalCfg={clientId,calendarId,holidayCalendarId}; localStorage.setItem(GCAL_CFG_KEY,JSON.stringify(gcalCfg));
+    if(!window.google?.accounts?.oauth2){ showToast('Google SDK ще завантажується'); return; }
+    tokenClient=google.accounts.oauth2.initTokenClient({
+      client_id:clientId,
+      scope:'https://www.googleapis.com/auth/calendar.events',
+      callback:(resp)=>{
+        if(resp.error){ showToast('Помилка авторизації'); return; }
+        accessToken=resp.access_token;
+        $('gcalOpenBtn').classList.add('sync-ok');
+        $('gcalStatusLabel').textContent='Підключено · Синхронізовано';
+        $('gcalPullBtn').style.display='inline-block';
+        $('gcalModal').classList.remove('show');
+        pullFromGoogle();
+      }
+    });
+    tokenClient.requestAccessToken({prompt:'consent'});
+  });
+  $('gcalPullBtn').addEventListener('click',pullFromGoogle);
+
+  async function fetchAllEvents(calendarId){
+    const items=[]; let pageToken='';
+    do{
+      const url=`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events?singleEvents=true&maxResults=2500${pageToken?`&pageToken=${encodeURIComponent(pageToken)}`:''}`;
+      const res=await fetch(url,{headers:{Authorization:`Bearer ${accessToken}`}});
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const data=await res.json();
+      if(Array.isArray(data.items)) items.push(...data.items);
+      pageToken=data.nextPageToken||'';
+    }while(pageToken);
+    return items;
+  }
+  function eventDateKey(ev){ return ev?.start?.date || ev?.start?.dateTime?.slice(0,10) || null; }
+
+  async function pullFromGoogle(){
+    if(!accessToken) return;
+    try{
+      const userEvents=await fetchAllEvents(gcalCfg.calendarId||'primary');
+      let workCount=0;
+      userEvents.forEach(ev=>{
+        if(ev.status==='cancelled') return;
+        const key=eventDateKey(ev); if(!key) return;
+        const title=(ev.summary||'').trim(), lower=title.toLowerCase();
+        const isWork=lower.includes('робоч')||lower.includes('робот')||lower.includes('змін')||lower.includes('work');
+        const hasTime=ev.start?.dateTime && ev.end?.dateTime;
+        if(!entries[key]) entries[key]=[];
+        const idx=entries[key].findIndex(x=>x.gcalId===ev.id);
+        const mapped={id:idx>=0?entries[key][idx].id:uid(),status:isWork?'work':'important',title:title||(isWork?'Робоча зміна':'Подія'),start:hasTime?ev.start.dateTime.slice(11,16):null,end:hasTime?ev.end.dateTime.slice(11,16):null,gcalId:ev.id};
+        if(idx>=0) entries[key][idx]=mapped; else entries[key].push(mapped);
+        if(isWork) workCount++;
+      });
+      const nextH={};
+      try{
+        const hEvents=await fetchAllEvents(gcalCfg.holidayCalendarId||DEFAULT_HOLIDAY_CAL);
+        hEvents.forEach(ev=>{
+          if(ev.status==='cancelled'||!ev.summary) return;
+          const key=eventDateKey(ev); if(!key) return;
+          if(!nextH[key]) nextH[key]=[];
+          if(!nextH[key].includes(ev.summary)) nextH[key].push(ev.summary);
+        });
+        holidays=nextH; saveHolidays();
+      }catch{}
+      save(); switchView(activeView);
+      showToast(`Синхронізовано: ${workCount} змін, свят: ${Object.keys(holidays).length}`);
+    }catch{ showToast('Помилка синхронізації з Google'); }
+  }
+
+  async function syncSingleToGoogle(key,ev){
+    if(!accessToken||!ev?.start||!ev?.end) return;
+    const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const body={summary:ev.title||'Робоча зміна',start:{dateTime:`${key}T${ev.start}:00`,timeZone:tz},end:{dateTime:`${key}T${ev.end}:00`,timeZone:tz}};
+    const base=`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(gcalCfg.calendarId||'primary')}/events`;
+    try{
+      const res=await fetch(ev.gcalId?`${base}/${ev.gcalId}`:base,{method:ev.gcalId?'PUT':'POST',headers:{Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const savedEv=await res.json();
+      if(savedEv.id){ ev.gcalId=savedEv.id; save(); }
+    }catch{}
+  }
+  async function deleteFromGoogle(gcalId){
+    if(!accessToken||!gcalId) return;
+    try{
+      await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(gcalCfg.calendarId||'primary')}/events/${gcalId}`,{
+        method:'DELETE',
+        headers:{Authorization:`Bearer ${accessToken}`}
+      });
+    }catch{}
+  }
+
+  renderHome();
+})();
+</script>
+</body>
+</html>
